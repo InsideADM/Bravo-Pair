@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const rateLimit = require('express-rate-limit');
+const QRCode = require('qrcode');
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, Browsers } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const fs = require('fs');
@@ -9,64 +10,82 @@ const zlib = require('zlib');
 const logger = pino({ level: 'error' });
 const PORT = process.env.PORT || 3000;
 const SESSION_PREFIX = process.env.SESSION_PREFIX || 'BRAVO-SESSION;;;';
+const SESSION_TTL = 30 * 60 * 1000;
+
+const SESSIONS_DIR = path.join(process.cwd(), 'pair_sessions');
+if (!fs.existsSync(SESSIONS_DIR)) fs.mkdirSync(SESSIONS_DIR, { recursive: true });
+
+const activeSessions = new Map();
 
 const app = express();
 app.set('trust proxy', 1);
 app.use(express.json());
 
-const pairLimiter = rateLimit({
+const limiter = rateLimit({
     windowMs: 10 * 60 * 1000,
-    max: 5,
-    message: { success: false, message: 'Too many pairing attempts. Try again in 10 minutes.' },
+    max: 15,
+    message: { success: false, message: 'Too many attempts. Try again in 10 minutes.' },
     standardHeaders: true,
     legacyHeaders: false,
 });
 
-const SESSIONS_DIR = path.join(process.cwd(), 'pair_sessions');
-if (!fs.existsSync(SESSIONS_DIR)) fs.mkdirSync(SESSIONS_DIR, { recursive: true });
-
-const active = new Map();
-
 function compressCreds(credsJson) {
     const json = JSON.stringify(credsJson);
-    const compressed = zlib.deflateSync(json);
-    return compressed.toString('base64');
+    return zlib.deflateSync(json).toString('base64');
 }
 
-function buildSessionId(credsPath) {
+function buildSessionIdFromCreds(creds) {
+    if (!creds || !creds.me || !creds.me.id) return null;
+    return `${SESSION_PREFIX}${compressCreds(creds)}`;
+}
+
+function readCredsFile(credsPath) {
     if (!fs.existsSync(credsPath)) return null;
     try {
-        const creds = JSON.parse(fs.readFileSync(credsPath, 'utf8'));
-        return `${SESSION_PREFIX}${compressCreds(creds)}`;
-    } catch { return null; }
-}
-
-function safeRemove(dir) {
-    try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
-}
-
-async function cleanupStale() {
-    const now = Date.now();
-    const maxAge = 30 * 60 * 1000;
-    try {
-        const entries = fs.readdirSync(SESSIONS_DIR);
-        for (const entry of entries) {
-            const full = path.join(SESSIONS_DIR, entry);
-            try {
-                const stats = fs.statSync(full);
-                if (stats.isDirectory() && (now - stats.mtimeMs) > maxAge) {
-                    safeRemove(full);
-                }
-            } catch {}
-        }
+        const parsed = JSON.parse(fs.readFileSync(credsPath, 'utf8'));
+        if (parsed && parsed.me && parsed.me.id) return parsed;
     } catch {}
+    return null;
 }
-setInterval(cleanupStale, 10 * 60 * 1000);
-setTimeout(cleanupStale, 5000);
 
-async function pairNumber(number, res) {
+function cleanupOldSessions() {
+    const now = Date.now();
+    for (const [number, state] of activeSessions.entries()) {
+        if (state.status === 'connected') {
+            if (now - state.connectedAt > 5 * 60 * 1000) {
+                console.log(`[CLEANUP] Removing delivered session for ${number}`);
+                try { fs.rmSync(state.sessionPath, { recursive: true, force: true }); } catch {}
+                activeSessions.delete(number);
+            }
+            continue;
+        }
+        if (now - state.startedAt > SESSION_TTL) {
+            console.log(`[CLEANUP] Removing stale session for ${number}`);
+            try { state.socket?.end?.(undefined); } catch {}
+            try { fs.rmSync(state.sessionPath, { recursive: true, force: true }); } catch {}
+            activeSessions.delete(number);
+        }
+    }
+}
+setInterval(cleanupOldSessions, 5 * 60 * 1000);
+setTimeout(cleanupOldSessions, 5000);
+
+async function startPairing(number, mode) {
+    if (activeSessions.has(number)) {
+        const existing = activeSessions.get(number);
+        if (existing.status === 'connected') {
+            return existing;
+        }
+        if (existing.mode === mode && (existing.status === 'starting' || existing.status === 'qr_ready' || existing.status === 'code_ready')) {
+            return existing;
+        }
+        try { existing.socket?.end?.(undefined); } catch {}
+        try { fs.rmSync(existing.sessionPath, { recursive: true, force: true }); } catch {}
+        activeSessions.delete(number);
+    }
+
     const sessionPath = path.join(SESSIONS_DIR, number);
-    safeRemove(sessionPath);
+    fs.rmSync(sessionPath, { recursive: true, force: true });
     fs.mkdirSync(sessionPath, { recursive: true });
 
     let state, saveCreds;
@@ -75,9 +94,23 @@ async function pairNumber(number, res) {
         state = auth.state;
         saveCreds = auth.saveCreds;
     } catch (err) {
-        if (!res.headersSent) res.status(500).json({ success: false, message: 'Auth init failed' });
-        return;
+        throw new Error('Auth init failed: ' + err.message);
     }
+
+    const sessionState = {
+        number,
+        mode,
+        socket: null,
+        sessionPath,
+        startedAt: Date.now(),
+        connectedAt: null,
+        qr: null,
+        qrGeneratedAt: null,
+        code: null,
+        sessionId: null,
+        status: 'starting',
+        error: null,
+    };
 
     const socket = makeWASocket({
         auth: state,
@@ -85,117 +118,168 @@ async function pairNumber(number, res) {
         browser: Browsers.macOS('Safari'),
         markOnlineOnConnect: false,
         syncFullHistory: false,
+        connectTimeoutMs: 60000,
+        defaultQueryTimeoutMs: 60000,
+        keepAliveIntervalMs: 25000,
     });
 
-    active.set(number, socket);
+    sessionState.socket = socket;
+    activeSessions.set(number, sessionState);
 
-    socket.ev.on('creds.update', async () => { await saveCreds(); });
+    socket.ev.on('creds.update', async () => {
+        try { await saveCreds(); } catch (err) {
+            console.error(`[PAIR ${number}] saveCreds failed:`, err.message);
+        }
+    });
 
-    let delivered = false;
-    let codeSent = false;
+    let pairCodeRequested = false;
 
     socket.ev.on('connection.update', async (update) => {
-        const { connection, lastDisconnect } = update;
+        const { connection, lastDisconnect, qr } = update;
+        const statusCode = lastDisconnect?.error?.output?.statusCode;
+        const reason = lastDisconnect?.error?.message || lastDisconnect?.error?.output?.payload?.message;
+
+        if (qr) {
+            try {
+                const dataUrl = await QRCode.toDataURL(qr, {
+                    errorCorrectionLevel: 'M',
+                    margin: 1,
+                    width: 320,
+                    color: { dark: '#111827', light: '#ffffff' },
+                });
+                sessionState.qr = dataUrl;
+                sessionState.qrGeneratedAt = Date.now();
+                if (mode === 'qr' && sessionState.status === 'starting') {
+                    sessionState.status = 'qr_ready';
+                    console.log(`[PAIR ${number}] QR ready`);
+                }
+            } catch (err) {
+                console.error(`[PAIR ${number}] QR gen failed:`, err.message);
+            }
+
+            if (mode === 'code' && !pairCodeRequested) {
+                pairCodeRequested = true;
+                try {
+                    const code = await socket.requestPairingCode(number);
+                    sessionState.code = code;
+                    sessionState.status = 'code_ready';
+                    console.log(`[PAIR ${number}] code ready`);
+                } catch (err) {
+                    sessionState.status = 'error';
+                    sessionState.error = 'Could not generate pairing code. Try again.';
+                    console.error(`[PAIR ${number}] code request failed:`, err.message);
+                }
+            }
+        }
 
         if (connection === 'open') {
+            console.log(`[PAIR ${number}] connection open`);
             const credsPath = path.join(sessionPath, 'creds.json');
-            await new Promise(r => setTimeout(r, 2000));
-            const sessionId = buildSessionId(credsPath);
-
-            if (sessionId && !delivered) {
-                delivered = true;
-                console.log(`[PAIR] ${number} paired, SESSION_ID generated`);
-                if (!res.headersSent) {
-                    res.send({
-                        success: true,
-                        sessionId,
-                        prefix: SESSION_PREFIX,
-                        instructions: 'Copy SESSION_ID and paste into your bot env vars as SESSION_ID'
-                    });
-                }
-                setTimeout(async () => {
-                    try { await socket.logout(); } catch {}
-                    try { socket.end(undefined); } catch {}
-                    active.delete(number);
-                    safeRemove(sessionPath);
-                    console.log(`[PAIR] ${number} session cleaned up`);
-                }, 3000);
+            let creds = null;
+            for (let i = 0; i < 30; i++) {
+                await new Promise(r => setTimeout(r, 200));
+                creds = readCredsFile(credsPath);
+                if (creds) break;
             }
-        } else if (connection === 'close') {
-            const code = lastDisconnect?.error?.output?.statusCode;
-            if (code === DisconnectReason.loggedOut || code === 401) {
-                active.delete(number);
-                safeRemove(sessionPath);
+
+            if (creds) {
+                const sid = buildSessionIdFromCreds(creds);
+                if (sid) {
+                    sessionState.sessionId = sid;
+                    sessionState.status = 'connected';
+                    sessionState.connectedAt = Date.now();
+                    console.log(`[PAIR ${number}] session id ready`);
+
+                    setTimeout(async () => {
+                        try { await socket.logout(); } catch {}
+                        try { socket.end?.(undefined); } catch {}
+                        try { fs.rmSync(sessionPath, { recursive: true, force: true }); } catch {}
+                        console.log(`[PAIR ${number}] cleanup after delivery`);
+                    }, 4000);
+                } else {
+                    sessionState.status = 'error';
+                    sessionState.error = 'Could not build session ID.';
+                }
+            } else {
+                sessionState.status = 'error';
+                sessionState.error = 'Timed out waiting for credentials.';
+                console.error(`[PAIR ${number}] creds.json missing after open`);
+            }
+        }
+
+        if (connection === 'close') {
+            const clean = (msg) => { if (sessionState.status !== 'connected') { sessionState.status = 'error'; sessionState.error = msg; } };
+
+            if (statusCode === DisconnectReason.loggedOut || statusCode === 401) {
+                clean('Logged out. Try again with a fresh code.');
+                activeSessions.delete(number);
+                try { fs.rmSync(sessionPath, { recursive: true, force: true }); } catch {}
+            } else if (statusCode === 408 || statusCode === 428 || statusCode === 515 || statusCode === 503) {
+                // Reconnectable — Baileys handles it
+            } else if (reason && String(reason).toLowerCase().includes('conflict')) {
+                clean('This number is already linked to another device. Unlink it first in WhatsApp → Linked Devices, then try again.');
+            } else if (reason && String(reason).toLowerCase().includes('unauthorized')) {
+                clean('WhatsApp rejected the request. Unlink other devices and try a fresh code.');
+            } else if (!sessionState.sessionId) {
+                clean(reason || 'Connection closed before pairing completed.');
             }
         }
     });
 
-    if (!state.creds.registered) {
-        setTimeout(async () => {
-            try {
-                const code = await socket.requestPairingCode(number);
-                codeSent = true;
-                const formatted = code?.match(/.{1,4}/g)?.join('-') || code;
-                console.log(`[PAIR] ${number} code issued`);
-                if (!res.headersSent) {
-                    res.send({
-                        success: true,
-                        code: formatted,
-                        instructions: 'WhatsApp → Linked Devices → Link with phone number → enter this code'
-                    });
-                }
-            } catch (err) {
-                console.error(`[PAIR] ${number} failed:`, err.message);
-                active.delete(number);
-                safeRemove(sessionPath);
-                if (!res.headersSent) {
-                    res.status(500).json({ success: false, message: 'Pairing failed. Number may be invalid or already linked elsewhere.' });
-                }
-            }
-        }, 3000);
-    } else {
-        const sessionId = buildSessionId(path.join(sessionPath, 'creds.json'));
-        if (!res.headersSent) {
-            res.send({ success: true, sessionId, message: 'Session already exists' });
-        }
-    }
+    return sessionState;
 }
 
-app.get('/pair/:number', pairLimiter, async (req, res) => {
-    const raw = String(req.params.number || '');
-    const number = raw.replace(/[^0-9]/g, '');
+app.post('/pair/start/:number', limiter, async (req, res) => {
+    const number = String(req.params.number || '').replace(/[^0-9]/g, '');
+    const mode = String(req.query.mode || 'code').toLowerCase();
+
     if (!number || number.length < 8) {
-        return res.status(400).json({ success: false, message: 'Invalid phone number. Include country code, no + symbol.' });
+        return res.status(400).json({ success: false, message: 'Invalid number. Include country code.' });
     }
-    if (active.has(number)) {
-        return res.status(429).json({ success: false, message: 'This number is already being paired. Wait a moment.' });
+    if (!['code', 'qr'].includes(mode)) {
+        return res.status(400).json({ success: false, message: 'Mode must be "code" or "qr".' });
     }
+
     try {
-        await pairNumber(number, res);
+        const state = await startPairing(number, mode);
+        return res.json({ success: true, number, mode, status: state.status });
     } catch (err) {
-        if (!res.headersSent) res.status(500).json({ success: false, message: err.message });
+        console.error('[PAIR] start failed:', err.message);
+        return res.status(500).json({ success: false, message: err.message });
     }
 });
 
-app.get('/pair', pairLimiter, async (req, res) => {
-    const number = req.query.code;
-    if (!number) return res.sendFile(path.join(__dirname, 'public', 'pair.html'));
-    const clean = String(number).replace(/[^0-9]/g, '');
-    if (!clean || clean.length < 8) {
-        return res.status(400).json({ success: false, message: 'Invalid phone number' });
+app.get('/pair/status/:number', async (req, res) => {
+    const number = String(req.params.number || '').replace(/[^0-9]/g, '');
+    if (!number) return res.status(400).json({ success: false, message: 'Missing number.' });
+
+    const state = activeSessions.get(number);
+    if (!state) return res.json({ success: true, status: 'unknown' });
+
+    return res.json({
+        success: true,
+        status: state.status,
+        code: state.code,
+        qr: state.qr,
+        sessionId: state.sessionId,
+        error: state.error,
+        mode: state.mode,
+    });
+});
+
+app.post('/pair/cancel/:number', async (req, res) => {
+    const number = String(req.params.number || '').replace(/[^0-9]/g, '');
+    const state = activeSessions.get(number);
+    if (state) {
+        try { state.socket?.end?.(undefined); } catch {}
+        try { fs.rmSync(state.sessionPath, { recursive: true, force: true }); } catch {}
+        activeSessions.delete(number);
     }
-    if (active.has(clean)) {
-        return res.status(429).json({ success: false, message: 'Number already pairing. Wait.' });
-    }
-    try {
-        await pairNumber(clean, res);
-    } catch (err) {
-        if (!res.headersSent) res.status(500).json({ success: false, message: err.message });
-    }
+    res.json({ success: true });
 });
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'pair.html')));
-app.get('/health', (req, res) => res.json({ status: 'ok', active: active.size, uptime: process.uptime() }));
+app.get('/health', (req, res) => res.json({ status: 'ok', active: activeSessions.size, uptime: process.uptime() }));
 
 app.listen(PORT, () => {
     console.log(`Pairing service on port ${PORT}`);
