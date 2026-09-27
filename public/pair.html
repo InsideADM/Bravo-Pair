@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Bravo — Pair Device</title>
 
@@ -13,63 +13,99 @@
 <style>
 :root {
     color-scheme: light;
+
     --bg: #f8f9fa;
     --surface: #ffffff;
     --surface-secondary: #f4f5f7;
+
     --border: #e5e7eb;
     --border-hover: #d1d5db;
+
     --text: #111827;
     --text-secondary: #6b7280;
     --text-tertiary: #9ca3af;
+
     --primary: #2563eb;
     --primary-hover: #1d4ed8;
     --primary-soft: #eff6ff;
+
     --success: #16a34a;
     --success-soft: #f0fdf4;
+
     --danger: #dc2626;
     --danger-soft: #fef2f2;
+
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
+
     --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
         color-scheme: dark;
+
         --bg: #0b0d10;
         --surface: #111418;
         --surface-secondary: #181b20;
+
         --border: #272b32;
         --border-hover: #363b44;
+
         --text: #f3f4f6;
         --text-secondary: #9ca3af;
         --text-tertiary: #666d78;
+
         --primary: #5b8cff;
         --primary-hover: #78a0ff;
         --primary-soft: #151d30;
+
         --success: #4ade80;
         --success-soft: #102219;
+
         --danger: #f87171;
         --danger-soft: #241516;
     }
 }
 
-* { box-sizing: border-box; }
-html { min-height: 100%; }
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    min-height: 100%;
+    width: 100%;
+    touch-action: manipulation;
+}
 
 body {
     min-height: 100vh;
+    width: 100%;
     margin: 0;
     background: var(--bg);
     color: var(--text);
     font-family: var(--font);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overscroll-behavior: none;
+    touch-action: manipulation;
 }
 
-button, input { font: inherit; }
-button { border: 0; }
+button,
+input {
+    font: inherit;
+}
+
+button {
+    border: 0;
+    touch-action: manipulation;
+}
+
+input {
+    touch-action: manipulation;
+}
 
 .material-symbols-rounded {
     font-family: "Material Symbols Rounded";
@@ -86,108 +122,532 @@ button { border: 0; }
     -webkit-font-feature-settings: "liga";
     -webkit-font-smoothing: antialiased;
     font-feature-settings: "liga";
-    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+    font-variation-settings:
+        "FILL" 0,
+        "wght" 400,
+        "GRAD" 0,
+        "opsz" 24;
 }
 
-.page { min-height: 100vh; display: flex; flex-direction: column; }
+.page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
 
-.header { width: 100%; padding: 28px 24px 0; }
-.header-inner { width: min(100%, 760px); margin: 0 auto; }
-.brand { display: inline-block; color: var(--text); font-size: 18px; font-weight: 700; letter-spacing: -0.03em; }
+.header {
+    width: 100%;
+    padding: 28px 24px 0;
+}
 
-.main { width: min(100%, 760px); margin: auto; padding: 64px 24px 48px; }
+.header-inner {
+    width: min(100%, 760px);
+    margin: 0 auto;
+}
 
-.hero { max-width: 620px; margin: 0 auto 40px; text-align: center; }
-.hero h1 { margin: 0; color: var(--text); font-size: clamp(36px, 7vw, 58px); line-height: 1.04; letter-spacing: -0.055em; font-weight: 700; }
-.hero h1 .accent { color: var(--primary); }
-.hero p { max-width: 500px; margin: 18px auto 0; color: var(--text-secondary); font-size: 16px; line-height: 1.65; }
+.brand {
+    display: inline-block;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
 
-.card { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; }
+.main {
+    width: min(100%, 760px);
+    margin: auto;
+    padding: 64px 24px 48px;
+}
 
-.card-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 28px; }
-.card-icon { width: 42px; height: 42px; flex: 0 0 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--surface-secondary); color: var(--text); }
-.card-title { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 600; letter-spacing: -0.02em; }
-.card-description { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.hero {
+    max-width: 620px;
+    margin: 0 auto 40px;
+    text-align: center;
+}
 
-.field { margin-bottom: 18px; }
-.label { display: block; margin-bottom: 8px; color: var(--text); font-size: 13px; font-weight: 600; }
+.hero h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(36px, 7vw, 58px);
+    line-height: 1.04;
+    letter-spacing: -0.055em;
+    font-weight: 700;
+}
 
-.input-wrap { position: relative; }
-.input-icon { position: absolute; left: 14px; top: 50%; margin-top: -10px; color: var(--text-tertiary); pointer-events: none; }
-.input { width: 100%; height: 50px; padding: 0 16px 0 46px; border: 1px solid var(--border); border-radius: var(--radius-md); outline: none; background: var(--surface); color: var(--text); font-size: 15px; transition: border-color 150ms ease, background-color 150ms ease; }
-.input::placeholder { color: var(--text-tertiary); }
-.input:hover { border-color: var(--border-hover); }
-.input:focus { border-color: var(--primary); outline: 2px solid var(--primary-soft); outline-offset: 0; }
+.hero h1 .accent {
+    color: var(--primary);
+}
 
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+.hero p {
+    max-width: 420px;
+    margin: 16px auto 0;
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.55;
+}
 
-.button { min-height: 48px; padding: 0 18px; border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; gap: 9px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
-.button-primary { background: var(--primary); color: #ffffff; }
-.button-primary:hover { background: var(--primary-hover); }
-.button-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-.button-secondary:hover { background: var(--surface-secondary); border-color: var(--border-hover); }
-.button:disabled { opacity: 0.55; cursor: not-allowed; }
+.card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+}
 
-.status { min-height: 48px; display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-secondary); color: var(--text-secondary); font-size: 13px; }
-.status.success { background: var(--success-soft); border-color: transparent; color: var(--success); }
-.status.error { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
-.status-icon { flex: 0 0 auto; }
+.card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 28px;
+}
 
-.help { margin-top: 24px; text-align: center; }
-.help button { padding: 0; background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 13px; }
-.help button:hover { color: var(--text); }
+.card-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--surface-secondary);
+    color: var(--text);
+}
 
-.footer { width: min(100%, 760px); margin: auto auto 0; padding: 0 24px 28px; text-align: center; color: var(--text-tertiary); font-size: 12px; }
+.card-title {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
 
-.overlay { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(0, 0, 0, 0.48); }
-.overlay.active { display: flex; }
+.card-description {
+    margin: 4px 0 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+}
 
-.dialog { width: min(100%, 440px); max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; }
+.field {
+    margin-bottom: 18px;
+}
 
-.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
-.dialog-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
-.dialog-description { margin: 7px 0 0; color: var(--text-secondary); font-size: 13px; line-height: 1.55; }
+.label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
 
-.close-button { width: 34px; height: 34px; flex: 0 0 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
-.close-button:hover { background: var(--surface-secondary); color: var(--text); }
+.input-wrap {
+    position: relative;
+}
 
-.code-section { text-align: center; }
-.code-label { margin-bottom: 8px; color: var(--text-secondary); font-size: 12px; }
-.pair-code { display: inline-block; padding: 12px 16px; border-radius: 8px; background: var(--surface-secondary); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 22px; font-weight: 600; letter-spacing: 0.12em; }
+.input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    margin-top: -10px;
+    color: var(--text-tertiary);
+    pointer-events: none;
+}
 
-.qr-container { width: 100%; aspect-ratio: 1; max-width: 280px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: var(--radius-md); background: #ffffff; overflow: hidden; padding: 12px; }
-.qr-container img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.input {
+    width: 100%;
+    height: 50px;
+    padding: 0 16px 0 46px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    outline: none;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    transition:
+        border-color 150ms ease,
+        background-color 150ms ease;
+}
 
-.qr-loading { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--text-secondary); font-size: 13px; padding: 40px 0; }
+.input::placeholder {
+    color: var(--text-tertiary);
+}
 
-.waiting-indicator { margin-top: 20px; padding: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: var(--radius-md); background: var(--surface-secondary); color: var(--text-secondary); font-size: 13px; text-align: center; line-height: 1.5; }
-.waiting-indicator.hidden { display: none; }
-.waiting-indicator.error { background: var(--danger-soft); color: var(--danger); }
+.input:hover {
+    border-color: var(--border-hover);
+}
 
-.session-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); display: none; }
-.session-section.active { display: block; }
+.input:focus {
+    border-color: var(--primary);
+    outline: 2px solid var(--primary-soft);
+    outline-offset: 0;
+}
 
-.session-label { margin-bottom: 8px; color: var(--text-secondary); font-size: 12px; font-weight: 600; text-align: left; }
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 22px;
+}
 
-.session-box { max-height: 140px; overflow: auto; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-secondary); color: var(--text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; line-height: 1.5; word-break: break-all; white-space: pre-wrap; text-align: left; }
+.button {
+    min-height: 48px;
+    padding: 0 18px;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+}
 
-.copy-session { width: 100%; margin-top: 10px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600; transition: background-color 150ms ease, border-color 150ms ease; }
-.copy-session:hover { background: var(--surface-secondary); border-color: var(--border-hover); }
+.button-primary {
+    background: var(--primary);
+    color: #ffffff;
+}
 
-.spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; flex: 0 0 16px; }
+.button-primary:hover {
+    background: var(--primary-hover);
+}
 
-@keyframes spin { to { transform: rotate(360deg); } }
+.button-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.button-secondary:hover {
+    background: var(--surface-secondary);
+    border-color: var(--border-hover);
+}
+
+.button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.status {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-secondary);
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.status.success {
+    background: var(--success-soft);
+    border-color: transparent;
+    color: var(--success);
+}
+
+.status.error {
+    background: var(--danger-soft);
+    border-color: transparent;
+    color: var(--danger);
+}
+
+.status-icon {
+    flex: 0 0 auto;
+}
+
+.help {
+    margin-top: 24px;
+    text-align: center;
+}
+
+.help button {
+    padding: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.help button:hover {
+    color: var(--text);
+}
+
+.footer {
+    width: min(100%, 760px);
+    margin: auto auto 0;
+    padding: 0 24px 28px;
+    text-align: center;
+    color: var(--text-tertiary);
+    font-size: 12px;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.48);
+    overscroll-behavior: contain;
+}
+
+.overlay.active {
+    display: flex;
+}
+
+.dialog {
+    width: min(100%, 440px);
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    overscroll-behavior: contain;
+}
+
+.dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.dialog-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.dialog-description {
+    margin: 7px 0 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.close-button {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.close-button:hover {
+    background: var(--surface-secondary);
+    color: var(--text);
+}
+
+.code-section {
+    text-align: center;
+}
+
+.code-label {
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.pair-code {
+    display: inline-block;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--surface-secondary);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+}
+
+.qr-container {
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 280px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    overflow: hidden;
+    padding: 12px;
+}
+
+.qr-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.qr-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    padding: 40px 0;
+}
+
+.waiting-indicator {
+    margin-top: 20px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: var(--radius-md);
+    background: var(--surface-secondary);
+    color: var(--text-secondary);
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.waiting-indicator.hidden {
+    display: none;
+}
+
+.waiting-indicator.error {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.session-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: none;
+}
+
+.session-section.active {
+    display: block;
+}
+
+.session-label {
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.session-box {
+    max-height: 140px;
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-secondary);
+    color: var(--text-secondary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    word-break: break-all;
+    white-space: pre-wrap;
+    text-align: left;
+}
+
+.copy-session {
+    width: 100%;
+    margin-top: 10px;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease;
+}
+
+.copy-session:hover {
+    background: var(--surface-secondary);
+    border-color: var(--border-hover);
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+    flex: 0 0 16px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
 
 @media (max-width: 600px) {
-    .header { padding: 22px 18px 0; }
-    .main { padding: 52px 18px 40px; }
-    .hero { margin-bottom: 32px; }
-    .hero h1 { font-size: 38px; }
-    .hero p { font-size: 14px; }
-    .card { padding: 22px; }
-    .actions { grid-template-columns: 1fr; }
-    .footer { padding: 0 18px 22px; }
-    .dialog { padding: 22px; }
+    .header {
+        padding: 22px 18px 0;
+    }
+
+    .main {
+        padding: 52px 18px 40px;
+    }
+
+    .hero {
+        margin-bottom: 32px;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .hero p {
+        max-width: 340px;
+        font-size: 14px;
+    }
+
+    .card {
+        padding: 22px;
+    }
+
+    .actions {
+        grid-template-columns: 1fr;
+    }
+
+    .footer {
+        padding: 0 18px 22px;
+    }
+
+    .dialog {
+        padding: 22px;
+    }
 }
 </style>
 </head>
@@ -206,7 +666,7 @@ button { border: 0; }
 
         <section class="hero">
             <h1>Pair Your <span class="accent">Device</span></h1>
-            <p>Securely connect your device and continue your WhatsApp session in a few simple steps</p>
+            <p>Connect your device and continue your WhatsApp session</p>
         </section>
 
         <section class="card">
@@ -215,6 +675,7 @@ button { border: 0; }
                 <div class="card-icon">
                     <span class="material-symbols-rounded" aria-hidden="true">devices</span>
                 </div>
+
                 <div>
                     <h2 class="card-title">Device Setup</h2>
                     <p class="card-description">Enter your phone number to generate a pairing code</p>
@@ -223,18 +684,38 @@ button { border: 0; }
 
             <div class="field">
                 <label class="label" for="phone">Phone number</label>
+
                 <div class="input-wrap">
                     <span class="input-icon material-symbols-rounded" aria-hidden="true">phone</span>
-                    <input id="phone" class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="Enter your phone number with country code">
+
+                    <input
+                        id="phone"
+                        class="input"
+                        type="tel"
+                        inputmode="tel"
+                        autocomplete="tel"
+                        placeholder="Enter your phone number with country code"
+                    >
                 </div>
             </div>
 
             <div class="actions">
-                <button id="pairButton" class="button button-primary" type="button" onclick="startCode()">
+                <button
+                    id="pairButton"
+                    class="button button-primary"
+                    type="button"
+                    onclick="startCode()"
+                >
                     <span class="material-symbols-rounded" aria-hidden="true">link</span>
                     <span>Generate Code</span>
                 </button>
-                <button id="qrButton" class="button button-secondary" type="button" onclick="startQR()">
+
+                <button
+                    id="qrButton"
+                    class="button button-secondary"
+                    type="button"
+                    onclick="startQR()"
+                >
                     <span class="material-symbols-rounded" aria-hidden="true">qr_code_2</span>
                     <span>Show QR</span>
                 </button>
@@ -253,58 +734,95 @@ button { border: 0; }
 
     </main>
 
-    <footer class="footer">Secure device pairing</footer>
-
 </div>
 
 <div id="dialogOverlay" class="overlay" onclick="closeDialog(event)">
+
     <div class="dialog" onclick="event.stopPropagation()">
 
         <div class="dialog-header">
             <div>
                 <h2 class="dialog-title" id="dialogTitle">Pair Device</h2>
-                <p class="dialog-description" id="dialogDescription">Enter the code in WhatsApp to link</p>
+                <p class="dialog-description" id="dialogDescription">
+                    Enter the code in WhatsApp to link
+                </p>
             </div>
-            <button class="close-button" type="button" aria-label="Close" onclick="closeDialog()">
+
+            <button
+                class="close-button"
+                type="button"
+                aria-label="Close"
+                onclick="closeDialog()"
+            >
                 <span class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
         </div>
 
         <div id="codeContent" style="display:none">
+
             <div class="code-section">
                 <div class="code-label">Pairing code</div>
                 <div id="pairCode" class="pair-code">--------</div>
             </div>
+
             <div class="waiting-indicator" id="waitingCode">
                 <span class="spinner" aria-hidden="true"></span>
                 <span id="waitingCodeText">Waiting for you to enter the code in WhatsApp...</span>
             </div>
+
         </div>
 
         <div id="qrContent" style="display:none">
+
             <div class="qr-container">
+
                 <div class="qr-loading" id="qrLoading">
                     <span class="spinner" aria-hidden="true"></span>
                     <span>Loading QR...</span>
                 </div>
-                <img id="qrImage" src="" alt="Pairing QR code" style="display:none">
+
+                <img
+                    id="qrImage"
+                    src=""
+                    alt="Pairing QR code"
+                    style="display:none"
+                >
+
             </div>
+
             <div class="waiting-indicator" id="waitingQR">
                 <span class="spinner" aria-hidden="true"></span>
-                <span id="waitingQRText">Open WhatsApp → Linked Devices → Link a Device, then scan this QR</span>
+                <span id="waitingQRText">
+                    Open WhatsApp → Linked Devices → Link a Device, then scan this QR
+                </span>
             </div>
+
         </div>
 
         <div class="session-section" id="sessionSection">
-            <div class="session-label">Session ID — copy and paste into your bot env vars</div>
+
+            <div class="session-label">
+                Session ID — copy and paste into your bot env vars
+            </div>
+
             <div class="session-box" id="sessionBox"></div>
-            <button class="copy-session" type="button" onclick="copySession()">
-                <span class="material-symbols-rounded" aria-hidden="true">content_copy</span>
+
+            <button
+                class="copy-session"
+                type="button"
+                onclick="copySession()"
+            >
+                <span class="material-symbols-rounded" aria-hidden="true">
+                    content_copy
+                </span>
+
                 <span id="copyLabel">Copy Session ID</span>
             </button>
+
         </div>
 
     </div>
+
 </div>
 
 <script>
@@ -431,11 +949,17 @@ async function startPairingFlow(mode) {
     }
 }
 
-function startCode() { startPairingFlow("code"); }
-function startQR() { startPairingFlow("qr"); }
+function startCode() {
+    startPairingFlow("code");
+}
+
+function startQR() {
+    startPairingFlow("qr");
+}
 
 function startPolling(number) {
     stopPolling();
+
     pollTimer = setInterval(async () => {
         try {
             const res = await fetch(`/pair/status/${encodeURIComponent(number)}`);
@@ -451,7 +975,7 @@ function handleStatusUpdate(data) {
     if (data.status === "code_ready" && data.code) {
         const formatted = data.code.match(/.{1,4}/g)?.join("-") || data.code;
         pairCode.textContent = formatted;
-        setStatus("Code ready — enter it in WhatsApp", "success");
+        setStatus("Code ready", "success");
     }
 
     if (data.status === "qr_ready" && data.qr) {
@@ -475,7 +999,9 @@ function handleStatusUpdate(data) {
 
     if (data.status === "error" && data.error) {
         stopPolling();
+
         const msg = data.error;
+
         setStatus(msg, "error");
 
         if (currentMode === "code") {
@@ -490,11 +1016,16 @@ function handleStatusUpdate(data) {
 
 function copySession() {
     const sid = sessionBox.textContent;
+
     if (!sid) return;
+
     navigator.clipboard.writeText(sid).then(() => {
         const label = document.getElementById("copyLabel");
         label.textContent = "Copied!";
-        setTimeout(() => { label.textContent = "Copy Session ID"; }, 2000);
+
+        setTimeout(() => {
+            label.textContent = "Copy Session ID";
+        }, 2000);
     }).catch(() => {
         setStatus("Copy failed — long-press to select and copy manually", "error");
     });
