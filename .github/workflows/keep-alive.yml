@@ -1,10 +1,19 @@
 name: Keep Render Alive
+
 on:
   schedule:
-    - cron: '*/14 * * * *' # Runs every 14 minutes
+    - cron: '*/14 5-20 * * *'
+  workflow_dispatch:
+
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Render App
-        run: curl -s https://bravopair.onrender.com/health > /dev/null
+      - name: Ping Render app
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 https://bravopair.onrender.com/health || echo "000")
+          echo "HTTP $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "Warning: expected 200, got $STATUS"
+            exit 1
+          fi
