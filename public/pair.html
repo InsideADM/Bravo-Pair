@@ -142,7 +142,7 @@ button { border: 0; }
 .overlay { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(0, 0, 0, 0.48); }
 .overlay.active { display: flex; }
 
-.dialog { width: min(100%, 440px); max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; }
+.dialog { width: min(100%, 440px); max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; }
 
 .dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
 .dialog-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
@@ -151,75 +151,30 @@ button { border: 0; }
 .close-button { width: 34px; height: 34px; flex: 0 0 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
 .close-button:hover { background: var(--surface-secondary); color: var(--text); }
 
-.qr-container { width: 100%; aspect-ratio: 1; max-width: 280px; margin: 0 auto 24px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: var(--radius-md); background: #ffffff; overflow: hidden; }
-.qr-container img { width: 86%; height: 86%; object-fit: contain; }
-
 .code-section { text-align: center; }
 .code-label { margin-bottom: 8px; color: var(--text-secondary); font-size: 12px; }
-.pair-code { display: inline-block; padding: 10px 14px; border-radius: 8px; background: var(--surface-secondary); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 15px; letter-spacing: 0.08em; }
+.pair-code { display: inline-block; padding: 12px 16px; border-radius: 8px; background: var(--surface-secondary); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 22px; font-weight: 600; letter-spacing: 0.12em; }
 
-.session-section { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); display: none; }
+.qr-container { width: 100%; aspect-ratio: 1; max-width: 280px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: var(--radius-md); background: #ffffff; overflow: hidden; padding: 12px; }
+.qr-container img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+
+.qr-loading { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--text-secondary); font-size: 13px; padding: 40px 0; }
+
+.waiting-indicator { margin-top: 20px; padding: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: var(--radius-md); background: var(--surface-secondary); color: var(--text-secondary); font-size: 13px; text-align: center; line-height: 1.5; }
+.waiting-indicator.hidden { display: none; }
+.waiting-indicator.error { background: var(--danger-soft); color: var(--danger); }
+
+.session-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); display: none; }
 .session-section.active { display: block; }
 
 .session-label { margin-bottom: 8px; color: var(--text-secondary); font-size: 12px; font-weight: 600; text-align: left; }
 
-.session-box {
-    max-height: 140px;
-    overflow: auto;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface-secondary);
-    color: var(--text-secondary);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11px;
-    line-height: 1.5;
-    word-break: break-all;
-    white-space: pre-wrap;
-    text-align: left;
-}
+.session-box { max-height: 140px; overflow: auto; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-secondary); color: var(--text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; line-height: 1.5; word-break: break-all; white-space: pre-wrap; text-align: left; }
 
-.copy-session {
-    width: 100%;
-    margin-top: 10px;
-    min-height: 42px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 0 16px;
-    border-radius: 8px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    transition: background-color 150ms ease, border-color 150ms ease;
-}
+.copy-session { width: 100%; margin-top: 10px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600; transition: background-color 150ms ease, border-color 150ms ease; }
 .copy-session:hover { background: var(--surface-secondary); border-color: var(--border-hover); }
 
-.waiting-indicator {
-    margin-top: 20px;
-    padding: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    border-radius: var(--radius-md);
-    background: var(--surface-secondary);
-    color: var(--text-secondary);
-    font-size: 13px;
-}
-.waiting-indicator.hidden { display: none; }
-
-.success-screen { display: none; text-align: center; }
-.success-screen.active { display: block; }
-.success-icon { width: 52px; height: 52px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--success-soft); color: var(--success); }
-.success-title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
-.success-description { margin: 8px auto 24px; max-width: 320px; color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
-
-.spinner { width: 17px; height: 17px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; }
+.spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; flex: 0 0 16px; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -232,6 +187,7 @@ button { border: 0; }
     .card { padding: 22px; }
     .actions { grid-template-columns: 1fr; }
     .footer { padding: 0 18px 22px; }
+    .dialog { padding: 22px; }
 }
 </style>
 </head>
@@ -269,16 +225,16 @@ button { border: 0; }
                 <label class="label" for="phone">Phone number</label>
                 <div class="input-wrap">
                     <span class="input-icon material-symbols-rounded" aria-hidden="true">phone</span>
-                    <input id="phone" class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="Enter your phone number">
+                    <input id="phone" class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="Enter your phone number with country code">
                 </div>
             </div>
 
             <div class="actions">
-                <button id="pairButton" class="button button-primary" type="button" onclick="doPair()">
+                <button id="pairButton" class="button button-primary" type="button" onclick="startCode()">
                     <span class="material-symbols-rounded" aria-hidden="true">link</span>
                     <span>Generate Code</span>
                 </button>
-                <button class="button button-secondary" type="button" onclick="showQR()">
+                <button id="qrButton" class="button button-secondary" type="button" onclick="startQR()">
                     <span class="material-symbols-rounded" aria-hidden="true">qr_code_2</span>
                     <span>Show QR</span>
                 </button>
@@ -306,49 +262,45 @@ button { border: 0; }
 
         <div class="dialog-header">
             <div>
-                <h2 class="dialog-title">Pair Device</h2>
-                <p class="dialog-description">Enter the code in WhatsApp or scan the QR code</p>
+                <h2 class="dialog-title" id="dialogTitle">Pair Device</h2>
+                <p class="dialog-description" id="dialogDescription">Enter the code in WhatsApp to link</p>
             </div>
             <button class="close-button" type="button" aria-label="Close" onclick="closeDialog()">
                 <span class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
         </div>
 
-        <div id="pairContent">
-
-            <div class="qr-container">
-                <img id="qrImage" src="" alt="Pairing QR code">
-            </div>
-
+        <div id="codeContent" style="display:none">
             <div class="code-section">
                 <div class="code-label">Pairing code</div>
-                <div id="pairCode" class="pair-code">------</div>
+                <div id="pairCode" class="pair-code">--------</div>
             </div>
-
-            <div class="waiting-indicator" id="waitingIndicator">
+            <div class="waiting-indicator" id="waitingCode">
                 <span class="spinner" aria-hidden="true"></span>
-                <span>Waiting for you to enter the code in WhatsApp...</span>
+                <span id="waitingCodeText">Waiting for you to enter the code in WhatsApp...</span>
             </div>
-
-            <div class="session-section" id="sessionSection">
-                <div class="session-label">Session ID — copy and paste into your bot env</div>
-                <div class="session-box" id="sessionBox"></div>
-                <button class="copy-session" type="button" onclick="copySession()">
-                    <span class="material-symbols-rounded" aria-hidden="true">content_copy</span>
-                    <span>Copy Session ID</span>
-                </button>
-            </div>
-
         </div>
 
-        <div id="successScreen" class="success-screen">
-            <div class="success-icon">
-                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+        <div id="qrContent" style="display:none">
+            <div class="qr-container">
+                <div class="qr-loading" id="qrLoading">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span>Loading QR...</span>
+                </div>
+                <img id="qrImage" src="" alt="Pairing QR code" style="display:none">
             </div>
-            <h2 class="success-title">Device Paired</h2>
-            <p class="success-description">Your device has been successfully connected</p>
-            <button class="button button-primary" type="button" onclick="closeDialog()" style="width:100%">
-                Continue
+            <div class="waiting-indicator" id="waitingQR">
+                <span class="spinner" aria-hidden="true"></span>
+                <span id="waitingQRText">Open WhatsApp → Linked Devices → Link a Device, then scan this QR</span>
+            </div>
+        </div>
+
+        <div class="session-section" id="sessionSection">
+            <div class="session-label">Session ID — copy and paste into your bot env vars</div>
+            <div class="session-box" id="sessionBox"></div>
+            <button class="copy-session" type="button" onclick="copySession()">
+                <span class="material-symbols-rounded" aria-hidden="true">content_copy</span>
+                <span id="copyLabel">Copy Session ID</span>
             </button>
         </div>
 
@@ -358,19 +310,28 @@ button { border: 0; }
 <script>
 const phoneInput = document.getElementById("phone");
 const pairButton = document.getElementById("pairButton");
+const qrButton = document.getElementById("qrButton");
 const status = document.getElementById("status");
 const statusText = document.getElementById("statusText");
 const overlay = document.getElementById("dialogOverlay");
-const qrImage = document.getElementById("qrImage");
+const dialogTitle = document.getElementById("dialogTitle");
+const dialogDescription = document.getElementById("dialogDescription");
+const codeContent = document.getElementById("codeContent");
+const qrContent = document.getElementById("qrContent");
 const pairCode = document.getElementById("pairCode");
-const pairContent = document.getElementById("pairContent");
-const successScreen = document.getElementById("successScreen");
-const waitingIndicator = document.getElementById("waitingIndicator");
+const qrImage = document.getElementById("qrImage");
+const qrLoading = document.getElementById("qrLoading");
+const waitingCode = document.getElementById("waitingCode");
+const waitingCodeText = document.getElementById("waitingCodeText");
+const waitingQR = document.getElementById("waitingQR");
+const waitingQRText = document.getElementById("waitingQRText");
 const sessionSection = document.getElementById("sessionSection");
 const sessionBox = document.getElementById("sessionBox");
 
 let pollTimer = null;
 let currentNumber = null;
+let currentMode = null;
+let lastQR = null;
 
 function setStatus(message, type = "") {
     status.className = "status";
@@ -389,87 +350,36 @@ function stopPolling() {
     }
 }
 
-function startPolling(number) {
-    stopPolling();
-    currentNumber = number;
-
-    pollTimer = setInterval(async () => {
-        try {
-            const res = await fetch("/pair/check/" + encodeURIComponent(number));
-            const data = await res.json();
-            if (data.success && data.sessionId) {
-                stopPolling();
-                showSessionId(data.sessionId);
-            }
-        } catch {}
-    }, 1500);
-}
-
-function showSessionId(sessionId) {
-    waitingIndicator.classList.add("hidden");
-    sessionSection.classList.add("active");
-    sessionBox.textContent = sessionId;
-    setStatus("Session generated — copy it below", "success");
-}
-
-async function doPair() {
-    const phone = phoneInput.value.trim();
-
-    if (!phone) {
-        setStatus("Enter your phone number first", "error");
-        phoneInput.focus();
-        return;
-    }
-
-    pairButton.disabled = true;
-    pairButton.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Generating</span>`;
-    setStatus("Generating your pairing code");
-
+function resetDialogContent() {
+    codeContent.style.display = "none";
+    qrContent.style.display = "none";
     sessionSection.classList.remove("active");
-    waitingIndicator.classList.remove("hidden");
     sessionBox.textContent = "";
-
-    try {
-        const response = await fetch("/pair?code=" + encodeURIComponent(phone));
-        const data = await response.json();
-
-        if (!data.success) {
-            throw new Error(data.message || "Unable to generate pairing code");
-        }
-
-        pairCode.textContent = data.code;
-        setStatus("Code ready — enter it in WhatsApp", "success");
-        openDialog();
-        startPolling(phone.replace(/\D/g, ""));
-    } catch (error) {
-        setStatus(error.message || "Something went wrong. Try again", "error");
-        waitingIndicator.classList.add("hidden");
-    } finally {
-        pairButton.disabled = false;
-        pairButton.innerHTML = `<span class="material-symbols-rounded" aria-hidden="true">link</span><span>Generate Code</span>`;
-    }
+    pairCode.textContent = "--------";
+    qrImage.src = "";
+    qrImage.style.display = "none";
+    qrLoading.style.display = "flex";
+    waitingCode.classList.remove("hidden", "error");
+    waitingQR.classList.remove("hidden", "error");
+    waitingCodeText.textContent = "Waiting for you to enter the code in WhatsApp...";
+    waitingQRText.textContent = "Open WhatsApp → Linked Devices → Link a Device, then scan this QR";
+    lastQR = null;
 }
 
-function showQR() {
-    const phone = phoneInput.value.trim();
+function openDialog(mode) {
+    currentMode = mode;
+    resetDialogContent();
 
-    if (!phone) {
-        setStatus("Enter your phone number first", "error");
-        phoneInput.focus();
-        return;
+    if (mode === "code") {
+        dialogTitle.textContent = "Enter Pairing Code";
+        dialogDescription.textContent = "Open WhatsApp → Linked Devices → Link with phone number, then enter this code";
+        codeContent.style.display = "block";
+    } else {
+        dialogTitle.textContent = "Scan QR Code";
+        dialogDescription.textContent = "Open WhatsApp → Linked Devices → Link a Device, then scan this QR";
+        qrContent.style.display = "block";
     }
 
-    const data = "https://wa.me/" + phone.replace(/\D/g, "") + "?text=Pair%20with%20Bravo";
-    qrImage.src = "https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=" + encodeURIComponent(data);
-    pairCode.textContent = "------";
-    pairContent.style.display = "block";
-    successScreen.classList.remove("active");
-    sessionSection.classList.remove("active");
-    waitingIndicator.classList.add("hidden");
-    openDialog();
-}
-
-function openDialog() {
     overlay.classList.add("active");
 }
 
@@ -477,27 +387,137 @@ function closeDialog(event) {
     if (event && event.target !== overlay) return;
     overlay.classList.remove("active");
     stopPolling();
+    if (currentNumber) {
+        fetch("/pair/cancel/" + encodeURIComponent(currentNumber), { method: "POST" }).catch(() => {});
+    }
+}
+
+async function startPairingFlow(mode) {
+    const raw = phoneInput.value.trim();
+    const number = raw.replace(/\D/g, "");
+
+    if (!number || number.length < 8) {
+        setStatus("Enter a valid phone number with country code", "error");
+        phoneInput.focus();
+        return;
+    }
+
+    pairButton.disabled = true;
+    qrButton.disabled = true;
+
+    const btn = mode === "code" ? pairButton : qrButton;
+    const original = btn.innerHTML;
+    btn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Starting...</span>`;
+
+    setStatus(mode === "code" ? "Generating pairing code..." : "Generating QR code...");
+    currentNumber = number;
+
+    try {
+        const res = await fetch(`/pair/start/${encodeURIComponent(number)}?mode=${mode}`, { method: "POST" });
+        const data = await res.json();
+
+        if (!data.success) {
+            throw new Error(data.message || "Could not start pairing");
+        }
+
+        openDialog(mode);
+        startPolling(number);
+    } catch (err) {
+        setStatus(err.message || "Something went wrong. Try again.", "error");
+    } finally {
+        btn.innerHTML = original;
+        pairButton.disabled = false;
+        qrButton.disabled = false;
+    }
+}
+
+function startCode() { startPairingFlow("code"); }
+function startQR() { startPairingFlow("qr"); }
+
+function startPolling(number) {
+    stopPolling();
+    pollTimer = setInterval(async () => {
+        try {
+            const res = await fetch(`/pair/status/${encodeURIComponent(number)}`);
+            const data = await res.json();
+            handleStatusUpdate(data);
+        } catch {}
+    }, 1500);
+}
+
+function handleStatusUpdate(data) {
+    if (!data.success) return;
+
+    if (data.status === "code_ready" && data.code) {
+        const formatted = data.code.match(/.{1,4}/g)?.join("-") || data.code;
+        pairCode.textContent = formatted;
+        setStatus("Code ready — enter it in WhatsApp", "success");
+    }
+
+    if (data.status === "qr_ready" && data.qr) {
+        if (data.qr !== lastQR) {
+            lastQR = data.qr;
+            qrImage.src = data.qr;
+            qrImage.style.display = "block";
+            qrLoading.style.display = "none";
+            setStatus("QR ready — scan with WhatsApp", "success");
+        }
+    }
+
+    if (data.status === "connected" && data.sessionId) {
+        stopPolling();
+        sessionSection.classList.add("active");
+        sessionBox.textContent = data.sessionId;
+        waitingCode.classList.add("hidden");
+        waitingQR.classList.add("hidden");
+        setStatus("Paired successfully — copy the Session ID below", "success");
+    }
+
+    if (data.status === "error" && data.error) {
+        stopPolling();
+        const msg = data.error;
+        setStatus(msg, "error");
+
+        if (currentMode === "code") {
+            waitingCode.classList.add("error");
+            waitingCodeText.textContent = msg;
+        } else {
+            waitingQR.classList.add("error");
+            waitingQRText.textContent = msg;
+        }
+    }
 }
 
 function copySession() {
     const sid = sessionBox.textContent;
     if (!sid) return;
     navigator.clipboard.writeText(sid).then(() => {
-        setStatus("Session ID copied to clipboard", "success");
+        const label = document.getElementById("copyLabel");
+        label.textContent = "Copied!";
+        setTimeout(() => { label.textContent = "Copy Session ID"; }, 2000);
     }).catch(() => {
-        setStatus("Copy failed — select the text manually", "error");
+        setStatus("Copy failed — long-press to select and copy manually", "error");
     });
 }
 
 function showHelp() {
-    alert("Enter your phone number and select Generate Code. Then open WhatsApp → Linked Devices → Link a Device → Link with phone number, and enter the code shown here. Wait a few seconds — your Session ID will appear below the code.");
+    alert(
+        "1. Enter your number with country code (no + sign).\n" +
+        "2. Choose Generate Code or Show QR.\n" +
+        "3. In WhatsApp: Settings → Linked Devices → Link a Device.\n" +
+        "4. For code mode: tap 'Link with phone number' and enter the code.\n" +
+        "5. For QR mode: scan the QR shown here.\n" +
+        "6. Wait ~10 seconds — your Session ID will appear.\n\n" +
+        "Troubleshooting: If linking fails, unlink any existing devices on your phone first."
+    );
 }
 
 document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-        overlay.classList.remove("active");
-        stopPolling();
-    }
+    if (event.key === "Escape") closeDialog();
+});
+
+phoneInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") startCode();
 });
 </script>
 
