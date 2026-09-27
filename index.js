@@ -159,6 +159,7 @@ async function startPairing(number, mode) {
 
             if (mode === 'code' && !pairCodeRequested) {
                 pairCodeRequested = true;
+                await new Promise(r => setTimeout(r, 2000));
                 try {
                     const code = await socket.requestPairingCode(number);
                     sessionState.code = code;
@@ -215,12 +216,25 @@ async function startPairing(number, mode) {
                 activeSessions.delete(number);
                 try { fs.rmSync(sessionPath, { recursive: true, force: true }); } catch {}
             } else if (statusCode === 408 || statusCode === 428 || statusCode === 515 || statusCode === 503) {
-                // Reconnectable — Baileys handles it
+                // Reconnectable — Baileys handles it, but if we already got the code, keep it
+                if (!sessionState.code && mode === 'code' && !pairCodeRequested) {
+                    pairCodeRequested = true;
+                    setTimeout(async () => {
+                        try {
+                            const code = await socket.requestPairingCode(number);
+                            sessionState.code = code;
+                            sessionState.status = 'code_ready';
+                            console.log(`[PAIR ${number}] code ready after reconnect`);
+                        } catch (err) {
+                            console.error(`[PAIR ${number}] retry code failed:`, err.message);
+                        }
+                    }, 2000);
+                }
             } else if (reason && String(reason).toLowerCase().includes('conflict')) {
                 clean('This number is already linked to another device. Unlink it first in WhatsApp → Linked Devices, then try again.');
             } else if (reason && String(reason).toLowerCase().includes('unauthorized')) {
                 clean('WhatsApp rejected the request. Unlink other devices and try a fresh code.');
-            } else if (!sessionState.sessionId) {
+            } else if (!sessionState.sessionId && !sessionState.code) {
                 clean(reason || 'Connection closed before pairing completed.');
             }
         }
