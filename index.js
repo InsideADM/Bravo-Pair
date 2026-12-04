@@ -3,7 +3,6 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import pairRouter from './pair.js';
-import qrRouter from './qr.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,8 +15,7 @@ fs.mkdirSync(path.join(__dirname, 'temp_sessions'), { recursive: true });
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.use('/code', pairRouter);
-app.use('/qr', qrRouter);
+app.use('/pair', pairRouter);
 
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'bravopair' });
