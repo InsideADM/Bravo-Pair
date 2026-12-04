@@ -15,6 +15,13 @@ const router = express.Router();
 const logger = pino({ level: 'silent' });
 const jobs = new Map();
 
+let cachedVersion = [2, 3000, 1023223821];
+fetchLatestBaileysVersion()
+  .then(({ version }) => {
+    cachedVersion = version;
+  })
+  .catch(() => {});
+
 function cleanupDir(dirPath) {
   try {
     fs.rmSync(dirPath, { recursive: true, force: true });
@@ -35,9 +42,99 @@ async function stopJob(number) {
   try {
     job.sock?.end?.();
   } catch {}
-  await delay(300);
+  await delay(200);
   cleanupDir(job.sessionDir);
   jobs.delete(number);
+}
+
+async function connectSocket(job) {
+  if (job.cancelled) return;
+
+  const { state, saveCreds } = await useMultiFileAuthState(job.sessionDir);
+
+  const sock = makeWASocket({
+    version: cachedVersion,
+    auth: state,
+    logger,
+    browser: Browsers.macOS('Safari'),
+    connectTimeoutMs: 30_000,
+    defaultQueryTimeoutMs: 30_000,
+    syncFullHistory: false
+  });
+
+  job.sock = sock;
+  sock.ev.on('creds.update', saveCreds);
+
+  sock.ev.on('connection.update', async (update) => {
+    if (job.cancelled) return;
+    const { connection, lastDisconnect, qr } = update;
+
+    if (qr && !sock.authState.creds.registered) {
+      if (job.mode === 'code' && !job.codeRequested) {
+        job.codeRequested = true;
+        try {
+          await delay(400);
+          const rawCode = await sock.requestPairingCode(job.number);
+          job.code = String(rawCode || '').trim();
+          job.status = 'code_ready';
+        } catch (err) {
+          job.status = 'error';
+          job.error = err.message || 'Failed to request pairing code';
+          await stopJob(job.number);
+        }
+      } else if (job.mode === 'qr') {
+        try {
+          job.qr = await QRCode.toDataURL(qr);
+          job.status = 'qr_ready';
+        } catch (err) {
+          job.status = 'error';
+          job.error = err.message || 'Failed to generate QR code';
+        }
+      }
+    }
+
+    if (connection === 'open') {
+      try {
+        await delay(1000);
+        const sessionId = buildSessionToken(job.sessionDir);
+        job.sessionId = sessionId;
+        job.status = 'connected';
+
+        if (sock.user?.id) {
+          sock.sendMessage(sock.user.id, {
+            text: `*BRAVO SESSION GENERATED*\n\n\`${sessionId}\``
+          }).catch(() => {});
+        }
+      } catch (err) {
+        job.status = 'error';
+        job.error = err.message || 'Failed to export session';
+      } finally {
+        await delay(1500);
+        try {
+          sock.end?.();
+        } catch {}
+        cleanupDir(job.sessionDir);
+      }
+    }
+
+    if (connection === 'close' && job.status !== 'connected') {
+      const statusCode = lastDisconnect?.error?.output?.statusCode;
+      if (statusCode === DisconnectReason.restartRequired || statusCode === 515) {
+        await connectSocket(job);
+        return;
+      }
+
+      if (statusCode === DisconnectReason.loggedOut) {
+        job.status = 'error';
+        job.error = 'Session logged out. Try again.';
+        await stopJob(job.number);
+      } else if (!job.cancelled) {
+        job.status = 'error';
+        job.error = `Connection closed (${statusCode || 'unknown'}). Try again.`;
+        await stopJob(job.number);
+      }
+    }
+  });
 }
 
 router.post('/start/:number', async (req, res) => {
@@ -70,99 +167,20 @@ router.post('/start/:number', async (req, res) => {
   jobs.set(number, job);
   res.json({ success: true });
 
-  (async () => {
-    try {
-      const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
-      const { version } = await fetchLatestBaileysVersion();
+  connectSocket(job).catch(async (err) => {
+    job.status = 'error';
+    job.error = err.message || 'Failed to start pairing';
+    await stopJob(number);
+  });
 
-      if (job.cancelled) return;
-
-      const sock = makeWASocket({
-        version,
-        auth: state,
-        logger,
-        browser: Browsers.macOS('Safari')
-      });
-
-      job.sock = sock;
-      sock.ev.on('creds.update', saveCreds);
-
-      sock.ev.on('connection.update', async (update) => {
-        if (job.cancelled) return;
-        const { connection, lastDisconnect, qr } = update;
-
-        if (qr && !sock.authState.creds.registered) {
-          if (job.mode === 'code' && !job.codeRequested) {
-            job.codeRequested = true;
-            try {
-              await delay(800);
-              const rawCode = await sock.requestPairingCode(number);
-              job.code = String(rawCode || '').trim();
-              job.status = 'code_ready';
-            } catch (err) {
-              job.status = 'error';
-              job.error = err.message || 'Failed to request pairing code';
-              await stopJob(number);
-            }
-          } else if (job.mode === 'qr') {
-            try {
-              job.qr = await QRCode.toDataURL(qr);
-              job.status = 'qr_ready';
-            } catch (err) {
-              job.status = 'error';
-              job.error = err.message || 'Failed to generate QR code';
-            }
-          }
-        }
-
-        if (connection === 'open') {
-          try {
-            await delay(2500);
-            const sessionId = buildSessionToken(sessionDir);
-            job.sessionId = sessionId;
-            job.status = 'connected';
-
-            if (sock.user?.id) {
-              await sock.sendMessage(sock.user.id, {
-                text: `*BRAVO SESSION GENERATED*\n\n\`${sessionId}\``
-              });
-            }
-          } catch (err) {
-            job.status = 'error';
-            job.error = err.message || 'Failed to export session';
-          } finally {
-            await delay(1000);
-            try {
-              sock.end?.();
-            } catch {}
-            cleanupDir(sessionDir);
-          }
-        }
-
-        if (connection === 'close' && job.status !== 'connected') {
-          const reason = lastDisconnect?.error?.output?.statusCode;
-          if (reason === DisconnectReason.loggedOut) {
-            job.status = 'error';
-            job.error = 'Session logged out. Try again.';
-            await stopJob(number);
-          }
-        }
-      });
-
-      setTimeout(async () => {
-        const current = jobs.get(number);
-        if (current && current.status !== 'connected' && current.status !== 'error') {
-          current.status = 'error';
-          current.error = 'Pairing timed out. Try again.';
-          await stopJob(number);
-        }
-      }, 120_000);
-    } catch (err) {
-      job.status = 'error';
-      job.error = err.message || 'Failed to start pairing';
+  setTimeout(async () => {
+    const current = jobs.get(number);
+    if (current && current.status !== 'connected' && current.status !== 'error') {
+      current.status = 'error';
+      current.error = 'Pairing timed out. Try again.';
       await stopJob(number);
     }
-  })();
+  }, 120_000);
 });
 
 router.get('/status/:number', (req, res) => {
