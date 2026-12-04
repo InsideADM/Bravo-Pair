@@ -4,6 +4,7 @@ import fs from 'fs';
 import pino from 'pino';
 import QRCode from 'qrcode';
 import makeWASocket, {
+  Browsers,
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
   DisconnectReason,
@@ -80,7 +81,7 @@ router.post('/start/:number', async (req, res) => {
         version,
         auth: state,
         logger,
-        browser: ['BravoPair', 'Chrome', '1.0.0']
+        browser: Browsers.macOS('Safari')
       });
 
       job.sock = sock;
