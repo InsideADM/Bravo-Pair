@@ -1,18 +1,16 @@
 {
-  "name": "myadm-pairing",
+  "name": "bravopair",
   "version": "1.0.0",
-  "description": "Public WhatsApp pairing service",
+  "description": "Bravo WhatsApp pairing code and QR session generator",
+  "type": "module",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "npm:toxic-baileys@latest",
-    "@hapi/boom": "^10.0.1",
-    "express": "^4.21.1",
-    "express-rate-limit": "^7.5.0",
-    "pino": "^9.4.0",
+    "@whiskeysockets/baileys": "^7.0.1",
+    "express": "^4.21.2",
+    "pino": "^9.6.0",
     "qrcode": "^1.5.4"
-  },
-  "engines": { "node": ">=20.0.0" }
+  }
 }
