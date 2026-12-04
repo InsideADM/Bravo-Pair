@@ -56,3 +56,82 @@ bravopair/
 ├── package.json          # ESM dependencies and start script
 └── public/
     └── pair.html         # Web UI for requesting pairing codes and QR logins
+```
+
+---
+
+## Installation
+
+### Prerequisites
+
+- **Node.js** `v20.0.0` or higher
+- **npm** `v10.0.0` or higher
+
+### Setup
+
+```bash
+git clone [https://github.com/InsideAdm/bravopair.git](https://github.com/InsideAdm/bravopair.git)
+cd bravopair
+npm install
+npm start
+```
+
+By default, the server starts at `http://localhost:3000`.
+
+---
+
+## Configuration
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `PORT` | `3000` | HTTP port bound by the Express server. |
+
+---
+
+## API Endpoints
+
+| Method | Endpoint | Query / Body | Response | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/` | — | `text/html` | Serves the Bravo Pair web interface (`public/pair.html`). |
+| `GET` | `/code` | `?number=<digits>` | `{ "code": "XXXX-XXXX" }` | Initializes a socket and returns an 8-character WhatsApp pairing code. |
+| `GET` | `/qr` | — | `{ "qr": "data:image/png;base64,..." }` | Initializes a socket and returns a base64 PNG QR code. |
+| `GET` | `/health` | — | `{ "status": "ok", "service": "bravopair" }` | Uptime / keep-alive check endpoint. |
+
+---
+
+## Main Bot Integration
+
+Once paired, Bravo Pair sends a `BRAVO~...` token to your linked WhatsApp account. In your main bot repository, decode `SESSION_ID` into `./session/creds.json` before calling `useMultiFileAuthState('./session')`:
+
+```javascript
+import fs from 'fs';
+import path from 'path';
+
+export function restoreBravoSession(sessionDir = './session', sessionId = process.env.SESSION_ID) {
+  const credsPath = path.join(sessionDir, 'creds.json');
+  fs.mkdirSync(sessionDir, { recursive: true });
+
+  if (fs.existsSync(credsPath)) return credsPath;
+  if (!sessionId) throw new Error('Missing SESSION_ID and local session/creds.json');
+
+  const rawBase64 = sessionId.startsWith('BRAVO~') ? sessionId.slice(6) : sessionId;
+  const credsJson = Buffer.from(rawBase64, 'base64').toString('utf8');
+  JSON.parse(credsJson); // Validate JSON integrity
+
+  fs.writeFileSync(credsPath, credsJson, 'utf8');
+  return credsPath;
+}
+```
+
+---
+
+## Deployment Notes
+
+- **Ephemeral Filesystems:** Temporary auth folders inside `temp_sessions/` are automatically deleted after `connection === 'open'` or after the 90-second timeout guard.
+- **Keep-Alive Pings:** Point uptime monitors or GitHub Actions cron workflows to `GET /health` to keep free-tier containers awake without triggering new Baileys sockets.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
